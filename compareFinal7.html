@@ -1,0 +1,1510 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>环球影城 · 七方法对比（含方法说明）</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+        body { background:#f0f2f5; padding:16px; min-height:100vh; }
+        .app-container { max-width:100%; margin:0 auto; background:#fff; border-radius:16px; box-shadow:0 8px 40px rgba(0,0,0,0.08); overflow:hidden; display:flex; flex-direction:column; min-height:calc(100vh - 32px); }
+        .app-header { background:linear-gradient(135deg,#1677ff,#0a5fd9); color:#fff; padding:16px 24px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; flex-wrap:wrap; gap:10px; }
+        .app-header h1 { font-size:20px; font-weight:600; }
+        .app-header h1 small { font-size:13px; font-weight:400; opacity:0.85; margin-left:10px; }
+        .app-header .badge { background:rgba(255,255,255,0.20); padding:4px 16px; border-radius:20px; font-size:13px; }
+        .app-body { display:flex; flex:1; min-height:0; }
+        .panel-left { width:340px; min-width:260px; background:#fafbfc; border-right:1px solid #e8ecf1; padding:16px 18px; display:flex; flex-direction:column; overflow:hidden; }
+        .panel-left .section-title { font-size:14px; font-weight:600; color:#1d2b3a; margin-bottom:8px; }
+        .panel-left .section-title .count { font-weight:400; font-size:13px; color:#8c9aa8; margin-left:auto; }
+        .project-selector { flex:1; overflow-y:auto; margin-bottom:12px; }
+        .project-selector::-webkit-scrollbar { width:4px; }
+        .project-selector::-webkit-scrollbar-thumb { background:#d0d7e2; border-radius:4px; }
+        .select-all-bar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+        .select-all-bar button { padding:3px 12px; border:1px solid #d0d7e2; border-radius:14px; background:#fff; font-size:12px; cursor:pointer; transition:0.2s; color:#1d2b3a; }
+        .select-all-bar button:hover { border-color:#1677ff; color:#1677ff; }
+        .select-all-bar button.primary { background:#1677ff; border-color:#1677ff; color:#fff; }
+        .select-all-bar button.primary:hover { background:#0a5fd9; }
+        .project-item { display:flex; align-items:center; padding:4px 8px; border-radius:6px; cursor:pointer; transition:0.15s; font-size:13px; gap:6px; }
+        .project-item:hover { background:#eef4ff; }
+        .project-item input[type="checkbox"] { width:15px; height:15px; cursor:pointer; accent-color:#1677ff; flex-shrink:0; }
+        .project-item .p-short { font-weight:700; color:#1677ff; font-size:12px; width:22px; flex-shrink:0; }
+        .project-item .p-name { flex:1; color:#1d2b3a; font-size:12px; }
+        .project-item .p-type { font-size:11px; color:#8c9aa8; background:#f0f2f5; padding:0 6px; border-radius:10px; }
+        .project-item .p-type.ride { color:#1677ff; background:#e6f0ff; }
+        .project-item .p-type.show { color:#e67e22; background:#fff4ee; }
+        .param-group { display:flex; gap:8px; flex-wrap:wrap; padding:8px 0; border-top:1px solid #e8ecf1; flex-shrink:0; align-items:center; }
+        .param-group label { font-size:12px; color:#1d2b3a; font-weight:500; display:flex; align-items:center; gap:4px; }
+        .param-group input[type="time"] { padding:3px 8px; border:1px solid #d0d7e2; border-radius:6px; font-size:13px; background:#fff; outline:none; width:80px; }
+        .param-group input[type="number"] { width:55px; padding:3px 6px; border:1px solid #d0d7e2; border-radius:6px; font-size:12px; }
+        .param-group select#startLocation { padding:3px 8px; border:1px solid #d0d7e2; border-radius:6px; font-size:12px; background:#fff; outline:none; width:110px; cursor:pointer; }
+        .param-group select#startLocation:hover { border-color:#1677ff; }
+        .param-group select#startLocation:focus { border-color:#1677ff; box-shadow:0 0 0 2px rgba(22,119,255,0.2); }
+        .param-group .location-row { flex:1 1 100%; display:flex; align-items:center; gap:8px; margin-top:2px; }
+        .param-group .location-row label { font-weight:600; color:#1d2b3a; }
+        .action-bar { display:flex; gap:8px; flex-shrink:0; padding-top:8px; border-top:1px solid #e8ecf1; }
+        .action-bar .btn { padding:6px 14px; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:0.2s; flex:1; }
+        .action-bar .btn:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,0.10); }
+        .action-bar .btn-primary { background:#1677ff; color:#fff; }
+        .action-bar .btn-primary:hover { background:#0a5fd9; }
+        .action-bar .btn-outline { background:#fff; color:#1d2b3a; border:1px solid #d0d7e2; }
+        .action-bar .btn-outline:hover { border-color:#1677ff; color:#1677ff; }
+        .action-bar .btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+        .panel-right { flex:1; padding:12px 16px; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+        .panel-right .header-info { display:flex; justify-content:space-between; align-items:center; flex-shrink:0; margin-bottom:10px; }
+        .panel-right .header-info .title { font-size:15px; font-weight:600; color:#1d2b3a; }
+        .panel-right .header-info .time-label { font-size:13px; color:#8c9aa8; }
+        .results-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; flex:1; overflow:hidden; min-height:0; }
+        .result-col { background:#fafbfc; border-radius:8px; border:1px solid #e8ecf1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+        .result-col .col-header { padding:4px 8px; background:#f0f2f5; font-weight:600; font-size:11px; color:#1d2b3a; border-bottom:1px solid #e8ecf1; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
+        .result-col .col-header .route-id { color:#fff; padding:0 8px; border-radius:10px; font-size:10px; line-height:18px; }
+        .result-col .col-header .route-id.gold { background:#f1c40f; color:#1d2b3a; }
+        .result-col .col-header .route-id.green { background:#27ae60; }
+        .result-col .col-header .route-id.orange { background:#e67e22; }
+        .result-col .col-header .route-id.blue { background:#1677ff; }
+        .result-col .col-header .route-id.purple { background:#8e44ad; }
+        .result-col .col-header .route-id.pink { background:#e84393; }
+        .result-col .col-header .route-id.teal { background:#1abc9c; }
+        .result-col .col-body { flex:1; overflow-y:auto; padding:4px 8px; font-family:"Consolas","Courier New",monospace; font-size:9px; line-height:1.4; color:#1d2b3a; background:#ffffff; white-space:pre-wrap; word-break:break-all; }
+        .result-col .col-body::-webkit-scrollbar { width:3px; }
+        .result-col .col-body::-webkit-scrollbar-thumb { background:#d0d7e2; border-radius:4px; }
+        .result-col .col-body .timeline-section { border-bottom:1px dashed #ddd; padding-bottom:4px; margin-bottom:4px; }
+        .result-col .col-body .decision-log-section { font-size:8px; color:#444; }
+        .result-col .col-body .decision-log-section .dl-entry { border-bottom:1px dotted #eee; padding:2px 0; }
+        .result-col .col-body .decision-log-section .dl-label { color:#1677ff; font-weight:bold; }
+        .result-col .col-footer { padding:3px 8px; border-top:1px solid #e8ecf1; background:#f8f9fa; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; flex-wrap:wrap; gap:2px; font-size:9px; }
+        .result-col .col-footer .summary span { font-weight:600; margin-right:4px; }
+        .result-col .col-footer .summary .walk { color:#e67e22; }
+        .result-col .col-footer .summary .queue { color:#e74c3c; }
+        .result-col .col-footer .summary .play { color:#27ae60; }
+        .result-col .col-footer .map-btn { background:#1677ff; color:#fff; border:none; padding:1px 8px; border-radius:10px; font-size:9px; cursor:pointer; transition:0.2s; white-space:nowrap; }
+        .result-col .col-footer .map-btn:hover { background:#0a5fd9; }
+        .result-col .col-footer .map-btn:disabled { opacity:0.5; cursor:not-allowed; }
+        .empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:#bcc3cd; font-size:12px; text-align:center; padding:10px; }
+        .empty-state .icon { font-size:28px; margin-bottom:4px; }
+        .loading-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; font-size:18px; color:#1677ff; font-weight:500; visibility:hidden; opacity:0; transition:0.3s; }
+        .loading-overlay.active { visibility:visible; opacity:1; }
+        .loading-overlay .spinner { width:36px; height:36px; border:4px solid #e8ecf1; border-top-color:#1677ff; border-radius:50%; animation:spin 0.8s linear infinite; margin-right:16px; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .compare-table { width:100%; border-collapse:collapse; font-size:10px; margin-top:6px; }
+        .compare-table th { background:#f0f5ff; padding:2px 4px; text-align:center; border:1px solid #ddd; }
+        .compare-table td { padding:2px 4px; text-align:center; border:1px solid #ddd; }
+        .compare-table .best { background:#e6ffed; font-weight:bold; }
+        .compare-table .worst { background:#ffe6e6; }
+        .compare-table .order-col { font-size:8px; max-width:150px; word-break:break-all; }
+        .compare-table .role-col { font-size:8px; max-width:80px; }
+
+        /* ===== 模态框样式 ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-content {
+            background: #ffffff;
+            border-radius: 16px;
+            max-width: 900px;
+            width: 94%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.30);
+            animation: modalFadeIn 0.25s ease;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px 12px 24px;
+            border-bottom: 1px solid #e8ecf1;
+            flex-shrink: 0;
+        }
+        .modal-header .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1d2b3a;
+        }
+        .modal-header .modal-close {
+            font-size: 28px;
+            font-weight: 300;
+            line-height: 28px;
+            color: #8c9aa8;
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 0 4px;
+        }
+        .modal-header .modal-close:hover {
+            color: #1d2b3a;
+            transform: rotate(90deg);
+        }
+        .modal-body {
+            padding: 16px 24px 24px 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .modal-body .modal-sub {
+            font-size: 13px;
+            color: #5a6a7a;
+            margin-bottom: 12px;
+            background: #f8f9fa;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border-left: 3px solid #1677ff;
+        }
+        .modal-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        .modal-table th {
+            background: #f0f5ff;
+            padding: 8px 6px;
+            border: 1px solid #dde2e8;
+            text-align: center;
+            font-weight: 600;
+            color: #1d2b3a;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        .modal-table td {
+            padding: 8px 6px;
+            border: 1px solid #dde2e8;
+            text-align: center;
+            vertical-align: middle;
+            background: #fff;
+            font-size: 12px;
+        }
+        .modal-table .highlight-row {
+            background: #e6f0ff;
+            font-weight: 600;
+            border-left: 3px solid #1677ff;
+        }
+        .modal-table .highlight-row td {
+            background: #e6f0ff;
+        }
+        .modal-table .tag-benchmark {
+            background: #f1c40f;
+            color: #1d2b3a;
+            padding: 1px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .modal-table .tag-core {
+            background: #1677ff;
+            color: #fff;
+            padding: 1px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .modal-table .tag-online {
+            background: #27ae60;
+            color: #fff;
+            padding: 1px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .modal-table .tag-static {
+            background: #8e44ad;
+            color: #fff;
+            padding: 1px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .modal-table .text-left {
+            text-align: left;
+        }
+        .modal-table .badge-yes {
+            color: #27ae60;
+            font-weight: 700;
+        }
+        .modal-table .badge-no {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+
+        @media (max-width: 700px) {
+            .modal-content { max-width: 100%; width: 98%; margin: 10px; }
+            .modal-body { padding: 12px 12px 16px 12px; }
+            .modal-table { font-size: 10px; }
+            .modal-table th, .modal-table td { padding: 4px 3px; }
+        }
+        @media (max-width:1400px) { .results-grid { grid-template-columns:repeat(4, 1fr); } }
+        @media (max-width:1000px) { .results-grid { grid-template-columns:repeat(2, 1fr); } }
+        @media (max-width:600px) { .results-grid { grid-template-columns:1fr; } }
+        @media (max-width:800px) { .panel-left { width:100%; border-right:none; border-bottom:1px solid #e8ecf1; max-height:40vh; } .panel-right { min-height:60vh; } .app-header h1 { font-size:17px; } .app-header h1 small { display:block; margin-left:0; font-size:12px; } .param-group { flex-wrap:wrap; } .action-bar .btn { font-size:12px; padding:6px 10px; } .result-col .col-body { font-size:10px; padding:6px 8px; } }
+    </style>
+</head>
+<body>
+
+<!-- ===== 加载遮罩层 ===== -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <span>数据加载中...</span>
+</div>
+
+<!-- ===== 模态框 ===== -->
+<div class="modal-overlay" id="methodModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="modal-title">📋 方法说明</span>
+            <span class="modal-close" id="closeModalBtn">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="modal-sub">
+                ⭐ 混合策略为本文提出的核心在线推荐算法；🌐 全局最优算法为离线理论基准，用于衡量各在线算法的推荐质量。
+            </div>
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th style="width:50px;">序号</th>
+                        <th style="min-width:140px;">方法名称</th>
+                        <th>算法定位</th>
+                        <th style="width:70px;">滚动决策</th>
+                        <th style="min-width:160px;">客流信息预知能力</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td><span class="tag-benchmark">基准</span> 全局最优算法</td>
+                        <td class="text-left">离线理论基准（求解下界，衡量各在线算法推荐质量）</td>
+                        <td><span class="badge-no">✗ 否</span></td>
+                        <td class="text-left">完整预知全天所有时刻排队数据（先知信息）</td>
+                    </tr>
+                    <tr class="highlight-row">
+                        <td>2</td>
+                        <td><span class="tag-core">核心</span> 混合策略（遗传算法 + 局部穷举）⭐</td>
+                        <td class="text-left">本文提出核心在线推荐算法</td>
+                        <td><span class="badge-yes">✓ 是</span></td>
+                        <td class="text-left">仅可获取当前时刻排队快照，无法预知未来客流</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td><span class="tag-online">对照</span> 滚动局部穷举算法</td>
+                        <td class="text-left">在线场景对照基准</td>
+                        <td><span class="badge-yes">✓ 是</span></td>
+                        <td class="text-left">仅可获取当前时刻排队快照，无法预知未来客流</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td><span class="tag-online">对照</span> 遗传算法</td>
+                        <td class="text-left">在线智能优化对照算法</td>
+                        <td><span class="badge-yes">✓ 是</span></td>
+                        <td class="text-left">仅可获取当前时刻排队快照，无法预知未来客流</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td><span class="tag-static">攻略</span> 小红书 A 固定游览路线</td>
+                        <td class="text-left">网红静态攻略方案</td>
+                        <td><span class="badge-no">✗ 否</span></td>
+                        <td class="text-left">不利用实时客流信息，路线预先固定</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td><span class="tag-static">攻略</span> 小红书 B 固定游览路线</td>
+                        <td class="text-left">网红静态攻略方案</td>
+                        <td><span class="badge-no">✗ 否</span></td>
+                        <td class="text-left">不利用实时客流信息，路线预先固定</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td><span class="tag-online">对照</span> 贪心算法</td>
+                        <td class="text-left">经典在线短视对照算法</td>
+                        <td><span class="badge-yes">✓ 是</span></td>
+                        <td class="text-left">仅可获取当前时刻排队快照，无法预知未来客流</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 主容器 ===== -->
+<div class="app-container">
+    <header class="app-header">
+        <h1>🧭 环球影城 · 七方法对比 <small>全局最优基准 / 混合策略(核心) / 穷举(滚动) / 遗传 / 小红书A/B / 贪心</small></h1>
+        <span class="badge">📅 2026-07-17 · 分钟级排队</span>
+    </header>
+
+    <div class="app-body">
+        <div class="panel-left">
+            <div class="section-title">📋 项目选择 <span class="count" id="selectedCount">已选 0 个</span></div>
+            <div class="project-selector" id="projectSelector"></div>
+            <div style="font-size:12px;color:#8c9aa8;margin-bottom:6px;">
+                ⚙️ 遗传算法参数（种群/代数/交叉率/变异率）
+            </div>
+            <div class="param-group">
+                <label>🕐 出发 <input type="time" id="startTime" value="09:00" step="60"></label>
+                <label>🧬 种群 <input type="number" id="popSize" value="50" min="10" max="200"></label>
+                <label>🔄 代数 <input type="number" id="genCount" value="80" min="10" max="100"></label>
+                <label>✂️ 交叉 <input type="number" id="crossoverRate" value="0.8" step="0.05" min="0.5" max="0.95"></label>
+                <label>🧬 变异 <input type="number" id="mutationRate" value="0.1" step="0.01" min="0.01" max="0.3"></label>
+                <div class="location-row">
+                    <label for="startLocation">出发地点</label>
+                    <select id="startLocation">
+                        <option value="gate">🚪 景区大门</option>
+                    </select>
+                </div>
+            </div>
+            <div class="action-bar">
+                <button class="btn btn-primary" id="btnSimulate">▶ 开始仿真</button>
+                <button class="btn btn-outline" id="btnClear">↺ 清空</button>
+                <button class="btn btn-outline" id="btnMethodInfo" style="flex:0.6;">📋 方法说明</button>
+            </div>
+            <div style="font-size:11px;color:#8c9aa8;margin-top:6px;text-align:center;">
+                ⚡ 混合策略阈值 9 · 全局最优/穷举超过10项时提示
+            </div>
+        </div>
+
+        <div class="panel-right">
+            <div class="header-info">
+                <span class="title">📊 仿真结果 (时间线)</span>
+                <span class="time-label" id="simTimeLabel">等待仿真...</span>
+            </div>
+            <div style="overflow-x:auto; flex-shrink:0; margin-bottom:6px;" id="compareContainer"></div>
+            <div class="results-grid" id="resultsGrid">
+                <div class="result-col"><div class="col-header"><span>🌐 全局最优算法</span><span class="route-id gold">★</span></div><div class="col-body" id="resultOpt"><div class="empty-state"><div class="icon">🌐</div>等待仿真</div></div><div class="col-footer"><span class="summary">等待数据...</span><button class="map-btn" disabled>🗺️</button></div></div>
+                <div class="result-col" style="border:2px solid #1677ff;"><div class="col-header" style="background:#e6f0ff;"><span>🧠 混合策略 ⭐</span><span class="route-id blue">核心</span></div><div class="col-body" id="resultM"><div class="empty-state"><div class="icon">🧠</div>等待仿真</div></div><div class="col-footer"><span class="summary">等待数据...</span><button class="map-btn" disabled>🗺️</button></div></div>
+                <div class="result-col"><div class="col-header"><span>🔍 穷举法(滚动)</span><span class="route-id green">E</span></div><div class="col-body" id="resultE"><div class="empty-state"><div class="icon">🔍</div>等待仿真</div></div><div class="col-footer"><span class="summary">等待数据...</span><button class="map-btn" disabled>🗺️</button></div></div>
+                <div class="result-col"><div class="col-header"><span>🧬 遗传算法</span><span class="route-id orange">G</span></div><div class="col-body" id="resultG"><div class="empty-state"><div class="icon">🧬</div>等待仿真</div></div><div class="col-footer"><span class="summary">等待数据...</span><button class="map-btn" disabled>🗺️</button></div></div>
+                <div class="result-col"><div class="col-header"><span>📕 小红书A线</span><span class="route-id purple">A</span></div><div class="col-body" id="resultRA"><div class="empty-state"><div class="icon">📕</div>等待仿真</div></div><div class="col-footer"><span class="summary">等待数据...</span><button class="map-btn" disabled>🗺️</button></div></div>
+                <div class="result-col"><div class="col-header"><span>📘 小红书B线</span><span class="route-id pink">B</span></div><div class="col-body" id="resultRB"><div class="empty-state"><div class="icon">📘</div>等待仿真</div></div><div class="col-footer"><span class="summary">等待数据...</span><button class="map-btn" disabled>🗺️</button></div></div>
+                <div class="result-col"><div class="col-header"><span>⚡ 贪心算法</span><span class="route-id teal">T</span></div><div class="col-body" id="resultT"><div class="empty-state"><div class="icon">⚡</div>等待仿真</div></div><div class="col-footer"><span class="summary">等待数据...</span><button class="map-btn" disabled>🗺️</button></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+// ================================================================
+//  数据准备（完全依赖 data.js）
+// ================================================================
+const APP = APP_DATA;
+const QUEUE = QUEUE_DATA;
+
+const projects = APP.projects;
+const gateTimes = APP.gateTimes || {};
+const matrixData = APP.matrix.data || [];
+const showTimes = APP.showTimes || {};
+const routeA_full = APP.routes?.xiaohongshu_cw || [];
+const routeB_full = APP.routes?.xiaohongshu_ccw || [];
+
+const queueProjects = QUEUE.projects || [];
+const queueTimePoints = QUEUE.timePoints || [];
+const queueValues = QUEUE.values || [];
+
+const projIndex = {};
+projects.forEach((p, i) => { projIndex[p.short] = i; });
+
+const queueColIndex = {};
+queueProjects.forEach((p, i) => { queueColIndex[p.short] = i; });
+
+const timeIndex = {};
+queueTimePoints.forEach((t, i) => { timeIndex[t] = i; });
+
+// ================================================================
+//  工具函数
+// ================================================================
+function getWalkTime(fromShort, toShort) {
+    const i = projIndex[fromShort], j = projIndex[toShort];
+    if (i === undefined || j === undefined) return 999;
+    if (i === j) return 0;
+    const val = matrixData[i]?.[j];
+    return (val !== undefined && val !== null && val >= 0) ? val : 999;
+}
+
+function getGateWalk(short) {
+    const val = gateTimes[short];
+    return (val !== undefined && val !== null && val >= 0) ? val : 999;
+}
+
+function getQueueTime(short, queryTime, arriveTime) {
+    const proj = projects.find(p => p.short === short);
+    if (!proj) return 0;
+    if (proj.type === 'ride') {
+        const col = queueColIndex[short];
+        if (col === undefined) return 0;
+        const row = timeIndex[queryTime];
+        if (row === undefined) {
+            const keys = Object.keys(timeIndex).sort();
+            let nearest = null;
+            for (const k of keys) if (k <= queryTime) nearest = k; else break;
+            if (nearest) {
+                const idx = timeIndex[nearest];
+                const val = queueValues[idx]?.[col];
+                return (val !== undefined && val !== null && val >= 0) ? val : 0;
+            }
+            return 0;
+        }
+        const val = queueValues[row]?.[col];
+        return (val !== undefined && val !== null && val >= 0) ? val : 0;
+    } else if (proj.type === 'show') {
+        const times = showTimes[short] || [];
+        if (times.length === 0) return 0;
+        const [h, m] = arriveTime.split(':').map(Number);
+        const currentMinutes = h * 60 + m;
+        let nextStart = null;
+        for (const t of times) {
+            const [th, tm] = t.split(':').map(Number);
+            const total = th * 60 + tm;
+            if (total >= currentMinutes) {
+                nextStart = total;
+                break;
+            }
+        }
+        if (nextStart === null) return -1;
+        return nextStart - currentMinutes;
+    }
+    return 0;
+}
+
+function addMinutes(timeStr, minutes) {
+    const [h, m] = timeStr.split(':').map(Number);
+    let total = h * 60 + m + minutes;
+    let nh = Math.floor(total / 60);
+    let nm = Math.round(total % 60);
+    if (nm === 60) { nh++; nm = 0; }
+    return `${String(nh).padStart(2,'0')}:${String(nm).padStart(2,'0')}`;
+}
+
+function diffMinutes(t1, t2) {
+    const [h1, m1] = t1.split(':').map(Number);
+    const [h2, m2] = t2.split(':').map(Number);
+    return (h2 * 60 + m2) - (h1 * 60 + m1);
+}
+
+function timeToMinutes(timeStr) {
+    const [h, m] = timeStr.split(':').map(Number);
+    return h * 60 + m;
+}
+
+const SIM_DATE = '2026-07-17';
+function formatTimeForDisplay(timeStr) { return `${SIM_DATE} ${timeStr}:00`; }
+
+function round1(v) { return Math.round(v * 10) / 10; }
+
+// ================================================================
+//  核心仿真引擎（静态顺序模拟）—— 支持起始位置
+// ================================================================
+function simulateOrder(order, startTime, startPos) {
+    if (!order || order.length === 0) return { error: '路线为空', steps: [], totalWalk: 0, totalQueue: 0, totalPlay: 0, totalTime: 0, endTime: startTime };
+    const steps = [];
+    let currentTime = startTime;
+    let totalWalk = 0, totalQueue = 0, totalPlay = 0;
+    const first = order[0];
+    let walk;
+    if (startPos === null || startPos === undefined || startPos === 'gate') {
+        walk = getGateWalk(first);
+    } else {
+        walk = getWalkTime(startPos, first);
+    }
+    if (walk >= 999) return { error: `无法从${startPos || '大门'}步行到 ${first}`, steps: [] };
+    totalWalk += walk;
+    let arriveTime = addMinutes(currentTime, walk);
+    for (let idx = 0; idx < order.length; idx++) {
+        const short = order[idx];
+        const proj = projects.find(p => p.short === short);
+        if (!proj) return { error: `未找到项目 ${short}`, steps: [] };
+        let queueMin = getQueueTime(short, arriveTime, arriveTime);
+        if (queueMin === -1) {
+            return { error: `项目 ${short} 在 ${arriveTime} 不可达（已错过场次）`, steps: [] };
+        }
+        if (queueMin < 0) queueMin = 0;
+        const playMin = proj.time || 0;
+        const queueEnd = addMinutes(arriveTime, queueMin);
+        const playEnd = addMinutes(queueEnd, playMin);
+        totalQueue += queueMin;
+        totalPlay += playMin;
+        steps.push({
+            short, name: proj.name, type: proj.type,
+            arriveTime, queueTime: queueMin, playTime: playMin,
+            playStart: queueEnd, playEnd,
+            fromPrev: (idx === 0) ? (startPos || '大门') : order[idx - 1],
+            walkTime: (idx === 0) ? walk : getWalkTime(order[idx - 1], short)
+        });
+        currentTime = playEnd;
+        arriveTime = currentTime;
+        if (idx < order.length - 1) {
+            const nextShort = order[idx + 1];
+            const w = getWalkTime(short, nextShort);
+            if (w >= 999) return { error: `无法从 ${short} 步行到 ${nextShort}`, steps: [] };
+            totalWalk += w;
+            arriveTime = addMinutes(currentTime, w);
+        }
+    }
+    const totalTime = diffMinutes(startTime, currentTime);
+    return { error: null, steps, totalWalk, totalQueue, totalPlay, totalTime, endTime: currentTime, startTime, order };
+}
+
+// ================================================================
+//  滚动优化框架（支持起始位置 startPos）
+// ================================================================
+function rollingSimulate(selected, startTime, startPos, decisionFn) {
+    const remaining = [...selected];
+    let currentTime = startTime;
+    let currentPos = startPos || null;
+    let steps = [];
+    let totalWalk = 0, totalQueue = 0, totalPlay = 0;
+    const order = [];
+    const CLOSE_TIME = 21 * 60;
+    let round = 0;
+
+    while (remaining.length > 0) {
+        round++;
+        const decision = decisionFn(remaining, currentTime, currentPos);
+        if (!decision || !decision.next) break;
+        const { next, fullOrder, evalTime, decisionTime } = decision;
+        order.push(next);
+        const walk = (currentPos === null || currentPos === 'gate') ? getGateWalk(next) : getWalkTime(currentPos, next);
+        if (walk >= 999) return { error: `无法从${currentPos || '大门'}步行到${next}` };
+        totalWalk += walk;
+        const arriveTime = addMinutes(currentTime, walk);
+        const proj = projects.find(p => p.short === next);
+        let queue = getQueueTime(next, arriveTime, arriveTime);
+        if (queue === -1) {
+            return { error: `项目 ${next} 在 ${arriveTime} 不可达`, steps: [] };
+        }
+        if (queue < 0) queue = 0;
+        const play = proj ? proj.time : 0;
+        totalQueue += queue;
+        totalPlay += play;
+        const queueEnd = addMinutes(arriveTime, queue);
+        const playEnd = addMinutes(queueEnd, play);
+        const [hEnd, mEnd] = playEnd.split(':').map(Number);
+        const endTotal = hEnd*60 + mEnd;
+        if (endTotal > CLOSE_TIME) {
+            steps.push({
+                short: next, name: proj ? proj.name : '', type: proj ? proj.type : '',
+                arriveTime, queueTime: queue, playTime: play,
+                playStart: queueEnd, playEnd,
+                fromPrev: currentPos || '大门',
+                walkTime: walk,
+                round: round,
+                decisionMoment: currentTime,
+                decision: { fullOrder, evalTime, decisionTime, isFallback: decision.isFallback }
+            });
+            const totalTime = diffMinutes(startTime, playEnd);
+            return {
+                error: null,
+                steps,
+                totalWalk,
+                totalQueue,
+                totalPlay,
+                totalTime,
+                endTime: playEnd,
+                startTime,
+                order,
+                closed: true
+            };
+        }
+        steps.push({
+            short: next, name: proj ? proj.name : '', type: proj ? proj.type : '',
+            arriveTime, queueTime: queue, playTime: play,
+            playStart: queueEnd, playEnd,
+            fromPrev: currentPos || '大门',
+            walkTime: walk,
+            round: round,
+            decisionMoment: currentTime,
+            decision: { fullOrder, evalTime, decisionTime, isFallback: decision.isFallback }
+        });
+        currentTime = playEnd;
+        currentPos = next;
+        const idx = remaining.indexOf(next);
+        if (idx > -1) remaining.splice(idx, 1);
+    }
+    const totalTime = diffMinutes(startTime, currentTime);
+    return { error: null, steps, totalWalk, totalQueue, totalPlay, totalTime, endTime: currentTime, startTime, order };
+}
+
+// ================================================================
+//  【全局最优算法】离线全排列搜索（评价基准）- 支持起始位置
+// ================================================================
+function globalOptimal(selected, startTime, startPos) {
+    if (selected.length === 0) return { error: '没有候选项目' };
+    if (selected.length > 10) {
+        return { error: '项目数超过10，枚举耗时过长，已跳过' };
+    }
+    const start = performance.now();
+
+    const permute = (arr) => {
+        if (arr.length <= 1) return [arr];
+        const result = [];
+        for (let i = 0; i < arr.length; i++) {
+            const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+            const perms = permute(rest);
+            for (const p of perms) result.push([arr[i], ...p]);
+        }
+        return result;
+    };
+
+    const allOrders = permute(selected);
+    let bestOrder = null;
+    let bestCost = Infinity;
+
+    for (const order of allOrders) {
+        const sim = simulateOrder(order, startTime, startPos);
+        if (sim.error) continue;
+        if (sim.totalTime < bestCost) {
+            bestCost = sim.totalTime;
+            bestOrder = order.slice();
+        }
+    }
+
+    if (bestOrder === null) {
+        return { error: '无可行路线（所有排列均违反演艺截止或闭园约束）' };
+    }
+
+    const result = simulateOrder(bestOrder, startTime, startPos);
+    const end = performance.now();
+    result.method = '全局最优算法(离线基准)';
+    result.timeMs = end - start;
+    result.order = bestOrder;
+    return result;
+}
+
+// ================================================================
+//  决策函数：穷举法（全排列，≤10）- 支持 currentPos
+// ================================================================
+function exhaustiveDecision(candidates, currentTime, currentPos) {
+    const start = performance.now();
+    if (!candidates || candidates.length === 0) return null;
+    if (candidates.length === 1) {
+        const next = candidates[0];
+        const fullOrder = [next];
+        const sim = simulateOrder(fullOrder, currentTime, currentPos);
+        const evalTime = sim.error ? Infinity : sim.totalTime;
+        const end = performance.now();
+        return { next, fullOrder, evalTime, decisionTime: end - start };
+    }
+    if (candidates.length > 10) {
+        const end = performance.now();
+        return { next: null, fullOrder: [], evalTime: Infinity, decisionTime: end - start, error: '项目数超过10，穷举耗时过长，已跳过' };
+    }
+
+    const permute = (arr) => {
+        if (arr.length <= 1) return [arr];
+        const result = [];
+        for (let i = 0; i < arr.length; i++) {
+            const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+            const perms = permute(rest);
+            for (const p of perms) result.push([arr[i], ...p]);
+        }
+        return result;
+    };
+    const allOrders = permute(candidates);
+    let bestFirst = null;
+    let bestFullOrder = null;
+    let bestCost = Infinity;
+    let bestFirstWalk = Infinity;
+    let bestTotalWalk = Infinity;
+
+    for (const order of allOrders) {
+        const sim = simulateOrder(order, currentTime, currentPos);
+        if (sim.error) continue;
+        const firstWalk = (currentPos === null || currentPos === 'gate') ? getGateWalk(order[0]) : getWalkTime(currentPos, order[0]);
+        const totalWalk = sim.totalWalk || 0;
+
+        if (sim.totalTime < bestCost ||
+            (sim.totalTime === bestCost && firstWalk < bestFirstWalk) ||
+            (sim.totalTime === bestCost && firstWalk === bestFirstWalk && totalWalk < bestTotalWalk) ||
+            (sim.totalTime === bestCost && firstWalk === bestFirstWalk && totalWalk === bestTotalWalk && order[0] < bestFirst)) {
+            bestCost = sim.totalTime;
+            bestFirst = order[0];
+            bestFullOrder = order.slice();
+            bestFirstWalk = firstWalk;
+            bestTotalWalk = totalWalk;
+        }
+    }
+
+    if (bestFullOrder) {
+        const end = performance.now();
+        return { next: bestFirst, fullOrder: bestFullOrder, evalTime: bestCost, decisionTime: end - start };
+    }
+
+    const fallbackOrder = candidates.slice();
+    const sim = simulateOrder(fallbackOrder, currentTime, currentPos);
+    const evalTime = sim.error ? Infinity : sim.totalTime;
+    const end = performance.now();
+    return {
+        next: fallbackOrder[0],
+        fullOrder: fallbackOrder,
+        evalTime: evalTime,
+        decisionTime: end - start,
+        isFallback: true
+    };
+}
+
+// ================================================================
+//  遗传算法决策函数 - 支持 currentPos
+// ================================================================
+function geneticDecision(candidates, currentTime, currentPos, popSize, genCount, crossRate, mutRate) {
+    const start = performance.now();
+    if (!candidates || candidates.length === 0) return null;
+    if (candidates.length === 1) {
+        const next = candidates[0];
+        const fullOrder = [next];
+        const sim = simulateOrder(fullOrder, currentTime, currentPos);
+        const evalTime = sim.error ? Infinity : sim.totalTime;
+        const end = performance.now();
+        return { next, fullOrder, evalTime, decisionTime: end - start };
+    }
+
+    const n = candidates.length;
+    function fitness(order) {
+        const sim = simulateOrder(order, currentTime, currentPos);
+        return sim.error ? Infinity : sim.totalTime;
+    }
+
+    let population = [];
+    for (let i = 0; i < popSize; i++) {
+        const perm = [...candidates];
+        for (let j = perm.length - 1; j > 0; j--) {
+            const k = Math.floor(Math.random() * (j + 1));
+            [perm[j], perm[k]] = [perm[k], perm[j]];
+        }
+        population.push(perm);
+    }
+
+    let fitnesses = population.map(p => fitness(p));
+    let bestEverOrder = null;
+    let bestEverFitness = Infinity;
+
+    for (let gen = 0; gen < genCount; gen++) {
+        let eliteIdx = 0;
+        let eliteFitness = fitnesses[0];
+        for (let i = 1; i < popSize; i++) {
+            if (fitnesses[i] < eliteFitness) {
+                eliteFitness = fitnesses[i];
+                eliteIdx = i;
+            }
+        }
+        const elite = population[eliteIdx].slice();
+
+        if (eliteFitness < bestEverFitness) {
+            bestEverFitness = eliteFitness;
+            bestEverOrder = elite.slice();
+        }
+
+        const parents = [];
+        for (let i = 0; i < popSize - 1; i++) {
+            const idx1 = Math.floor(Math.random() * popSize);
+            const idx2 = Math.floor(Math.random() * popSize);
+            const better = fitnesses[idx1] < fitnesses[idx2] ? idx1 : idx2;
+            parents.push(population[better].slice());
+        }
+
+        const offspring = [];
+        for (let i = 0; i < parents.length; i++) {
+            if (Math.random() < crossRate && i + 1 < parents.length) {
+                const child = pmxCrossover(parents[i], parents[i + 1]);
+                offspring.push(child);
+                i++;
+            } else {
+                offspring.push(parents[i]);
+            }
+        }
+
+        while (offspring.length < popSize - 1) {
+            const perm = [...candidates];
+            for (let j = perm.length - 1; j > 0; j--) {
+                const k = Math.floor(Math.random() * (j + 1));
+                [perm[j], perm[k]] = [perm[k], perm[j]];
+            }
+            offspring.push(perm);
+        }
+        while (offspring.length > popSize - 1) {
+            offspring.pop();
+        }
+
+        for (let i = 0; i < offspring.length; i++) {
+            if (Math.random() < mutRate) {
+                const perm = offspring[i];
+                const idx1 = Math.floor(Math.random() * n);
+                let idx2 = Math.floor(Math.random() * n);
+                while (idx2 === idx1) idx2 = Math.floor(Math.random() * n);
+                [perm[idx1], perm[idx2]] = [perm[idx2], perm[idx1]];
+            }
+        }
+
+        population = [elite, ...offspring];
+        fitnesses = population.map(p => fitness(p));
+    }
+
+    if (bestEverOrder === null) {
+        let finalBestIdx = 0;
+        let finalBestFitness = fitnesses[0];
+        for (let i = 1; i < popSize; i++) {
+            if (fitnesses[i] < finalBestFitness) {
+                finalBestFitness = fitnesses[i];
+                finalBestIdx = i;
+            }
+        }
+        if (isFinite(finalBestFitness) && population[finalBestIdx]) {
+            bestEverOrder = population[finalBestIdx].slice();
+            bestEverFitness = finalBestFitness;
+        } else {
+            const fallback = candidates[0];
+            const fullOrder = [fallback];
+            const sim = simulateOrder(fullOrder, currentTime, currentPos);
+            const evalTime = sim.error ? Infinity : sim.totalTime;
+            const end = performance.now();
+            return { next: fallback, fullOrder, evalTime, decisionTime: end - start, isFallback: true };
+        }
+    }
+
+    let bestIndices = [];
+    let minFitness = Infinity;
+    for (let i = 0; i < popSize; i++) {
+        if (fitnesses[i] < minFitness) {
+            minFitness = fitnesses[i];
+            bestIndices = [i];
+        } else if (fitnesses[i] === minFitness) {
+            bestIndices.push(i);
+        }
+    }
+
+    let bestIdx;
+    let bestOrder;
+    if (bestIndices.length > 0 && isFinite(minFitness)) {
+        bestIdx = bestIndices[0];
+        let bestFirstWalk = Infinity;
+        let bestTotalWalk = Infinity;
+        for (const idx of bestIndices) {
+            const order = population[idx];
+            const firstWalk = (currentPos === null || currentPos === 'gate') ? getGateWalk(order[0]) : getWalkTime(currentPos, order[0]);
+            const sim = simulateOrder(order, currentTime, currentPos);
+            const totalWalk = sim.error ? Infinity : (sim.totalWalk || 0);
+            if (firstWalk < bestFirstWalk ||
+                (firstWalk === bestFirstWalk && totalWalk < bestTotalWalk) ||
+                (firstWalk === bestFirstWalk && totalWalk === bestTotalWalk && order[0] < population[bestIdx][0])) {
+                bestFirstWalk = firstWalk;
+                bestTotalWalk = totalWalk;
+                bestIdx = idx;
+            }
+        }
+        bestOrder = population[bestIdx];
+        minFitness = fitnesses[bestIdx];
+    } else {
+        bestOrder = bestEverOrder;
+        minFitness = bestEverFitness;
+    }
+
+    const bestFirst = bestOrder[0];
+    const evalTime = minFitness;
+
+    const end = performance.now();
+    return { next: bestFirst, fullOrder: bestOrder, evalTime, decisionTime: end - start };
+}
+
+function pmxCrossover(p1, p2) {
+    const n = p1.length;
+    let point1 = Math.floor(Math.random() * n);
+    let point2 = Math.floor(Math.random() * n);
+    if (point1 > point2) [point1, point2] = [point2, point1];
+
+    const child = new Array(n).fill(null);
+    for (let i = point1; i <= point2; i++) {
+        child[i] = p1[i];
+    }
+    const mapping = {};
+    for (let i = point1; i <= point2; i++) {
+        mapping[p1[i]] = p2[i];
+    }
+    for (let i = 0; i < n; i++) {
+        if (i >= point1 && i <= point2) continue;
+        let val = p2[i];
+        while (child.includes(val) && mapping[val] !== undefined) {
+            val = mapping[val];
+        }
+        if (val !== undefined && !child.includes(val)) {
+            child[i] = val;
+        } else {
+            for (let j = 0; j < n; j++) {
+                if (!child.includes(p1[j])) {
+                    child[i] = p1[j];
+                    break;
+                }
+            }
+        }
+    }
+    for (let i = 0; i < n; i++) {
+        if (child[i] === null) {
+            for (let j = 0; j < n; j++) {
+                if (!child.includes(p1[j])) {
+                    child[i] = p1[j];
+                    break;
+                }
+            }
+        }
+    }
+    return child;
+}
+
+// ================================================================
+//  贪心决策 - 支持 currentPos
+// ================================================================
+function greedyDecision(candidates, currentTime, currentPos) {
+    const start = performance.now();
+    if (!candidates || candidates.length === 0) return null;
+    if (candidates.length === 1) {
+        const next = candidates[0];
+        const fullOrder = [next];
+        const sim = simulateOrder(fullOrder, currentTime, currentPos);
+        const evalTime = sim.error ? Infinity : sim.totalTime;
+        const end = performance.now();
+        return { next, fullOrder, evalTime, decisionTime: end - start };
+    }
+    let best = null;
+    let bestQueue = Infinity;
+    let bestWalk = Infinity;
+    for (const node of candidates) {
+        const walk = (currentPos === null || currentPos === 'gate') ? getGateWalk(node) : getWalkTime(currentPos, node);
+        if (walk >= 999) continue;
+        const arriveTime = addMinutes(currentTime, walk);
+        const q = getQueueTime(node, arriveTime, arriveTime);
+        if (q === -1) continue;
+        let queue = q;
+        if (queue < 0) queue = 0;
+        if (queue < bestQueue || (queue === bestQueue && walk < bestWalk)) {
+            bestQueue = queue;
+            bestWalk = walk;
+            best = node;
+        }
+    }
+    if (best === null) {
+        const fallback = candidates[0];
+        const fullOrder = [fallback];
+        const sim = simulateOrder(fullOrder, currentTime, currentPos);
+        const evalTime = sim.error ? Infinity : sim.totalTime;
+        const end = performance.now();
+        return { next: fallback, fullOrder, evalTime, decisionTime: end - start, isFallback: true };
+    }
+    const fullOrder = [best];
+    const sim = simulateOrder(fullOrder, currentTime, currentPos);
+    const evalTime = sim.error ? Infinity : sim.totalTime;
+    const end = performance.now();
+    return { next: best, fullOrder, evalTime, decisionTime: end - start };
+}
+
+// ================================================================
+//  七种方法的封装（全部支持 startPos）
+// ================================================================
+
+function globalOptimalWrapper(selected, startTime, startPos) {
+    return globalOptimal(selected, startTime, startPos);
+}
+
+function exhaustiveRolling(selected, startTime, startPos) {
+    if (selected.length === 0) return { error: '没有候选项目' };
+    if (selected.length > 10) {
+        return { error: '项目数超过10，穷举耗时过长，已跳过' };
+    }
+    const start = performance.now();
+    const decision = (cands, time, pos) => exhaustiveDecision(cands, time, pos);
+    const result = rollingSimulate(selected, startTime, startPos, decision);
+    const end = performance.now();
+    result.method = '穷举法(滚动)';
+    result.timeMs = end - start;
+    return result;
+}
+
+function geneticRolling(selected, startTime, startPos, popSize, genCount, crossRate, mutRate) {
+    if (selected.length === 0) return { error: '没有候选项目' };
+    const start = performance.now();
+    const decision = (cands, time, pos) => geneticDecision(cands, time, pos, popSize, genCount, crossRate, mutRate);
+    const result = rollingSimulate(selected, startTime, startPos, decision);
+    const end = performance.now();
+    result.method = '遗传算法';
+    result.timeMs = end - start;
+    return result;
+}
+
+function mixedRolling(selected, startTime, startPos, popSize, genCount, crossRate, mutRate) {
+    if (selected.length === 0) return { error: '没有候选项目' };
+    const start = performance.now();
+    const decision = (cands, time, pos) => {
+        if (cands.length <= 9) {
+            return exhaustiveDecision(cands, time, pos);
+        } else {
+            return geneticDecision(cands, time, pos, popSize, genCount, crossRate, mutRate);
+        }
+    };
+    const result = rollingSimulate(selected, startTime, startPos, decision);
+    const end = performance.now();
+    result.method = '混合策略(遗传+穷举)';
+    result.timeMs = end - start;
+    return result;
+}
+
+function greedyRolling(selected, startTime, startPos) {
+    if (selected.length === 0) return { error: '没有候选项目' };
+    const start = performance.now();
+    const decision = (cands, time, pos) => greedyDecision(cands, time, pos);
+    const result = rollingSimulate(selected, startTime, startPos, decision);
+    const end = performance.now();
+    result.method = '贪心算法';
+    result.timeMs = end - start;
+    return result;
+}
+
+// ================================================================
+//  修改：静态路线模拟 - 根据用户选中的项目动态过滤
+//  关键：从完整路线中过滤出用户在左侧勾选的项目，并保持原顺序
+// ================================================================
+function staticSimulate(order, startTime, startPos, selectedSet) {
+    if (!order || order.length === 0) return { error: '路线为空' };
+    // 从完整路线中过滤出用户勾选的项目，保持原路线顺序
+    const filtered = order.filter(short => selectedSet.has(short));
+    if (filtered.length === 0) {
+        return { error: '当前选择项目与小红书路线无匹配' };
+    }
+    const result = simulateOrder(filtered, startTime, startPos);
+    result.method = '小红书静态';
+    result.timeMs = 0;
+    result.fullOrder = order;
+    result.filteredOrder = filtered;
+    return result;
+}
+
+// ================================================================
+//  格式化输出 - 修改起始位置显示
+// ================================================================
+function formatTimeline(result, startTime, startPos) {
+    if (result.error) return `❌ 错误：${result.error}`;
+    const steps = result.steps;
+    if (!steps || steps.length === 0) return '⚠️ 无步骤数据';
+    const orderStr = result.order ? result.order.join(' → ') : '（顺序未知）';
+    let lines = [];
+    lines.push(`📌 游览顺序：${orderStr}`);
+    
+    // ===== 修改：根据起始位置动态生成描述 =====
+    let startDesc = '从景区大门位置出发';
+    if (startPos && startPos !== 'gate') {
+        const proj = projects.find(p => p.short === startPos);
+        if (proj) {
+            startDesc = `从 ${proj.short}（${proj.name}）出口处出发`;
+        } else {
+            startDesc = `从 ${startPos} 出发`;
+        }
+    }
+    lines.push(`${formatTimeForDisplay(startTime)} ${startDesc}:`);
+
+    for (let i = 0; i < steps.length; i++) {
+        const s = steps[i];
+
+        if (s.decision && s.decision.fullOrder && s.decision.fullOrder.length > 0) {
+            const fullOrderStr = s.decision.fullOrder.join(' → ');
+            const evalTimeStr = s.decision.evalTime < Infinity ? round1(s.decision.evalTime) : '∞';
+            const decisionMomentStr = s.decisionMoment || startTime;
+            const isFirst = (i === 0);
+            const label = isFirst ? '总耗时评估' : '滚动重评估';
+            const snapshotDesc = isFirst ? '基于完整历史数据' : '基于最新时刻数据';
+            let decisionLine = `   📌 ${label}（${decisionMomentStr}）：总耗时 <b>${evalTimeStr}m</b>（${snapshotDesc}） 完整顺序: <b>${fullOrderStr}</b>`;
+            if (s.decision.isFallback) decisionLine += ' ⚠️ 降级';
+            lines.push(decisionLine);
+        } else if (s.decision && s.decision.error) {
+            lines.push(`   ❌ 决策错误：${s.decision.error}`);
+        }
+
+        const walkMin = round1(s.walkTime);
+        const arriveTimeStr = s.arriveTime;
+        if (i === 0) {
+            lines.push(`   ▶️ 执行 ${s.short}，步行 ${walkMin} 分钟 → ${formatTimeForDisplay(arriveTimeStr)}`);
+        } else {
+            const prevShort = steps[i-1].short;
+            lines.push(`   ▶️ 执行 ${s.short}，从 ${prevShort} 步行 ${walkMin} 分钟 → ${formatTimeForDisplay(arriveTimeStr)}`);
+        }
+        const queueMin = round1(s.queueTime);
+        const queueEnd = addMinutes(arriveTimeStr, s.queueTime);
+        if (s.queueTime > 0) {
+            lines.push(`      ⏳ 排队 ${queueMin} 分钟 → ${formatTimeForDisplay(queueEnd)}`);
+        } else {
+            lines.push(`      ⏳ 无需排队 → ${formatTimeForDisplay(queueEnd)}`);
+        }
+        const playEnd = s.playEnd;
+        const playMin = round1(s.playTime);
+        lines.push(`      🎢 体验 ${playMin} 分钟 → ${formatTimeForDisplay(playEnd)}`);
+
+        if (s.closed) {
+            lines.push(`   ⚠️ 因闭园（21:00）终止游览，后续项目未体验。`);
+            break;
+        }
+        if (i === steps.length - 1) {
+            lines.push(`✅ 浏览完毕！`);
+        }
+    }
+    return lines.join('\n');
+}
+
+function formatDecisionLog(result) {
+    if (result.error) return `<div style="color:red;">${result.error}</div>`;
+    const steps = result.steps;
+    if (!steps || steps.length === 0) return '<div>无步骤数据</div>';
+    let html = '<div style="font-weight:bold;font-size:9px;margin-bottom:2px;">📋 决策日志</div>';
+    let hasDecision = false;
+    for (const s of steps) {
+        if (s.decision && s.decision.fullOrder && s.decision.fullOrder.length > 0) {
+            hasDecision = true;
+            const fullOrderStr = s.decision.fullOrder.join(' → ');
+            const evalTimeStr = s.decision.evalTime < Infinity ? round1(s.decision.evalTime) : '∞';
+            let tag = '';
+            if (s.decision.isFallback) tag = ' ⚠️ 降级';
+            html += `<div class="dl-entry"><span class="dl-label">#${s.round}</span> 顺序: ${fullOrderStr}  | 评估: ${evalTimeStr}m${tag}</div>`;
+        }
+    }
+    if (!hasDecision) {
+        html += '<div style="color:#999;font-size:8px;">（无决策日志，非滚动策略）</div>';
+    }
+    return html;
+}
+
+function getSummary(result) {
+    if (result.error) return '错误';
+    const total = round1(result.totalTime);
+    const walk = round1(result.totalWalk);
+    const queue = round1(result.totalQueue);
+    const play = round1(result.totalPlay);
+    return `总耗时 ${total}m，排队 ${queue}m，行走 ${walk}m，体验 ${play}m`;
+}
+
+// ================================================================
+//  UI 控制
+// ================================================================
+let selectedSet = new Set();
+const projectSelector = document.getElementById('projectSelector');
+const startTimeInput = document.getElementById('startTime');
+const startLocationSelect = document.getElementById('startLocation');
+const popSizeInput = document.getElementById('popSize');
+const genCountInput = document.getElementById('genCount');
+const crossRateInput = document.getElementById('crossoverRate');
+const mutRateInput = document.getElementById('mutationRate');
+const btnSimulate = document.getElementById('btnSimulate');
+const btnClear = document.getElementById('btnClear');
+const btnMethodInfo = document.getElementById('btnMethodInfo');
+const methodModal = document.getElementById('methodModal');
+const closeModalBtn = document.getElementById('closeModalBtn');
+const selectedCount = document.getElementById('selectedCount');
+const simTimeLabel = document.getElementById('simTimeLabel');
+const compareContainer = document.getElementById('compareContainer');
+
+// ===== 模态框控制 =====
+function openModal() {
+    methodModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+    methodModal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+btnMethodInfo.addEventListener('click', openModal);
+closeModalBtn.addEventListener('click', closeModal);
+methodModal.addEventListener('click', function(e) {
+    if (e.target === methodModal) closeModal();
+});
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+});
+
+// ===== 初始化出发地点下拉框 =====
+function initStartLocation() {
+    const sorted = [...projects].sort((a, b) => a.short.localeCompare(b.short));
+    sorted.forEach(p => {
+        const option = document.createElement('option');
+        option.value = p.short;
+        option.textContent = `🚪 ${p.short} · ${p.name}`;
+        startLocationSelect.appendChild(option);
+    });
+}
+
+// ===== 项目渲染 =====
+function renderProjects() {
+    let html = '';
+    const sorted = [...projects].sort((a, b) => a.short.localeCompare(b.short));
+    html += `
+        <div class="select-all-bar">
+            <button class="primary" id="selectAllBtn">✅ 全选</button>
+            <button id="deselectAllBtn">⬜ 取消全选</button>
+            <button id="selectRideBtn">🎢 仅游乐</button>
+            <button id="selectShowBtn">🎭 仅演出</button>
+        </div>
+    `;
+    sorted.forEach(p => {
+        const checked = selectedSet.has(p.short) ? 'checked' : '';
+        const typeCls = p.type === 'ride' ? 'ride' : 'show';
+        html += `
+            <label class="project-item" data-short="${p.short}">
+                <input type="checkbox" ${checked} class="proj-checkbox">
+                <span class="p-short">${p.short}</span>
+                <span class="p-name">${p.name}</span>
+                <span class="p-type ${typeCls}">${p.type === 'ride' ? '🎢' : '🎭'}</span>
+            </label>
+        `;
+    });
+    projectSelector.innerHTML = html;
+    document.querySelectorAll('.proj-checkbox').forEach(cb => {
+        cb.addEventListener('change', function() {
+            const short = this.closest('.project-item').dataset.short;
+            if (this.checked) selectedSet.add(short);
+            else selectedSet.delete(short);
+            updateSelectedCount();
+        });
+    });
+    document.getElementById('selectAllBtn').addEventListener('click', () => {
+        projects.forEach(p => selectedSet.add(p.short));
+        updateUI();
+    });
+    document.getElementById('deselectAllBtn').addEventListener('click', () => {
+        selectedSet.clear();
+        updateUI();
+    });
+    document.getElementById('selectRideBtn').addEventListener('click', () => {
+        selectedSet.clear();
+        projects.filter(p => p.type === 'ride').forEach(p => selectedSet.add(p.short));
+        updateUI();
+    });
+    document.getElementById('selectShowBtn').addEventListener('click', () => {
+        selectedSet.clear();
+        projects.filter(p => p.type === 'show').forEach(p => selectedSet.add(p.short));
+        updateUI();
+    });
+    updateSelectedCount();
+}
+
+function updateSelectedCount() {
+    selectedCount.textContent = `已选 ${selectedSet.size} 个`;
+    document.querySelectorAll('.proj-checkbox').forEach(cb => {
+        const short = cb.closest('.project-item').dataset.short;
+        cb.checked = selectedSet.has(short);
+    });
+}
+
+function updateUI() {
+    updateSelectedCount();
+    clearResults();
+}
+
+function clearResults() {
+    document.getElementById('resultOpt').innerHTML = `<div class="empty-state"><div class="icon">🌐</div>等待仿真</div>`;
+    document.getElementById('resultM').innerHTML = `<div class="empty-state"><div class="icon">🧠</div>等待仿真</div>`;
+    document.getElementById('resultE').innerHTML = `<div class="empty-state"><div class="icon">🔍</div>等待仿真</div>`;
+    document.getElementById('resultG').innerHTML = `<div class="empty-state"><div class="icon">🧬</div>等待仿真</div>`;
+    document.getElementById('resultRA').innerHTML = `<div class="empty-state"><div class="icon">📕</div>等待仿真</div>`;
+    document.getElementById('resultRB').innerHTML = `<div class="empty-state"><div class="icon">📘</div>等待仿真</div>`;
+    document.getElementById('resultT').innerHTML = `<div class="empty-state"><div class="icon">⚡</div>等待仿真</div>`;
+    document.querySelectorAll('.result-col .col-footer .summary').forEach(el => el.textContent = '等待数据...');
+    document.querySelectorAll('.result-col .col-footer .map-btn').forEach(btn => { btn.disabled = true; btn.textContent = '🗺️'; });
+    simTimeLabel.textContent = '等待仿真...';
+    compareContainer.innerHTML = '';
+}
+
+function displayResults(resultOpt, resultM, resultE, resultG, resultRA, resultRB, resultT, startTime, startPos) {
+    simTimeLabel.textContent = `🕐 开始时间: ${startTime}`;
+    const colOpt = document.getElementById('resultOpt');
+    const colM = document.getElementById('resultM');
+    const colE = document.getElementById('resultE');
+    const colG = document.getElementById('resultG');
+    const colRA = document.getElementById('resultRA');
+    const colRB = document.getElementById('resultRB');
+    const colT = document.getElementById('resultT');
+
+    const footerOpt = document.querySelector('.result-col:nth-child(1) .col-footer .summary');
+    const footerM = document.querySelector('.result-col:nth-child(2) .col-footer .summary');
+    const footerE = document.querySelector('.result-col:nth-child(3) .col-footer .summary');
+    const footerG = document.querySelector('.result-col:nth-child(4) .col-footer .summary');
+    const footerRA = document.querySelector('.result-col:nth-child(5) .col-footer .summary');
+    const footerRB = document.querySelector('.result-col:nth-child(6) .col-footer .summary');
+    const footerT = document.querySelector('.result-col:nth-child(7) .col-footer .summary');
+
+    const mapOpt = document.querySelector('.result-col:nth-child(1) .col-footer .map-btn');
+    const mapM = document.querySelector('.result-col:nth-child(2) .col-footer .map-btn');
+    const mapE = document.querySelector('.result-col:nth-child(3) .col-footer .map-btn');
+    const mapG = document.querySelector('.result-col:nth-child(4) .col-footer .map-btn');
+    const mapRA = document.querySelector('.result-col:nth-child(5) .col-footer .map-btn');
+    const mapRB = document.querySelector('.result-col:nth-child(6) .col-footer .map-btn');
+    const mapT = document.querySelector('.result-col:nth-child(7) .col-footer .map-btn');
+
+    const buildContent = (result) => {
+        if (result.error) return `❌ ${result.error}`;
+        const timeline = formatTimeline(result, startTime, startPos);
+        const decisionLog = formatDecisionLog(result);
+        return `<div class="timeline-section">${timeline}</div><div class="decision-log-section">${decisionLog}</div>`;
+    };
+
+    colOpt.innerHTML = buildContent(resultOpt);
+    colM.innerHTML = buildContent(resultM);
+    colE.innerHTML = buildContent(resultE);
+    colG.innerHTML = buildContent(resultG);
+    colRA.innerHTML = buildContent(resultRA);
+    colRB.innerHTML = buildContent(resultRB);
+    colT.innerHTML = buildContent(resultT);
+
+    const setFooter = (footer, result, mapBtn) => {
+        if (result.error) {
+            footer.textContent = '错误';
+            mapBtn.disabled = true;
+        } else {
+            footer.textContent = getSummary(result) + `   ⏱️ ${Math.round(result.timeMs || 0)}ms`;
+            mapBtn.disabled = false;
+            mapBtn.onclick = () => openMap(result);
+        }
+    };
+    setFooter(footerOpt, resultOpt, mapOpt);
+    setFooter(footerM, resultM, mapM);
+    setFooter(footerE, resultE, mapE);
+    setFooter(footerG, resultG, mapG);
+    setFooter(footerRA, resultRA, mapRA);
+    setFooter(footerRB, resultRB, mapRB);
+    setFooter(footerT, resultT, mapT);
+
+    // ---- 构建对比表格 ----
+    const rows = [];
+    const pushRow = (name, result, cls, role) => {
+        if (result.error) {
+            rows.push({ name, role, order: null, walk: null, queue: null, play: null, total: null, ms: null, valid: false, error: result.error, cls });
+        } else {
+            rows.push({
+                name, role,
+                order: result.order || [],
+                walk: result.totalWalk,
+                queue: result.totalQueue,
+                play: result.totalPlay,
+                total: result.totalTime,
+                ms: result.timeMs || 0,
+                valid: true,
+                cls
+            });
+        }
+    };
+    pushRow('🌐 全局最优算法', resultOpt, 'gold', '离线基准');
+    pushRow('🧠 混合策略 ⭐', resultM, 'blue', '核心在线推荐');
+    pushRow('🔍 穷举法(滚动)', resultE, 'green', '在线对照');
+    pushRow('🧬 遗传算法', resultG, 'orange', '在线对照');
+    pushRow('📕 小红书A线', resultRA, 'purple', '静态攻略');
+    pushRow('📘 小红书B线', resultRB, 'pink', '静态攻略');
+    pushRow('⚡ 贪心算法', resultT, 'teal', '在线对照');
+
+    const validRows = rows.filter(r => r.valid);
+    let best = null, worst = null;
+    if (validRows.length > 0) {
+        const sorted = [...validRows].sort((a,b) => a.total - b.total);
+        best = sorted[0];
+        worst = sorted[sorted.length-1];
+    }
+
+    let tableHtml = `
+        <table class="compare-table">
+            <thead><tr><th>方法</th><th class="role-col">定位</th><th class="order-col">游览顺序（执行）</th><th>步行(m)</th><th>排队(m)</th><th>体验(m)</th><th>总耗时(m)</th><th>计算耗时(ms)</th></tr></thead>
+            <tbody>
+    `;
+    rows.forEach(r => {
+        if (!r.valid) {
+            tableHtml += `<tr><td>${r.name}</td><td>${r.role || '-'}</td><td colspan="5" style="color:#e74c3c;">${r.error}</td><td>不可行</td></tr>`;
+        } else {
+            let cls = '';
+            if (best && r.total === best.total) cls = 'best';
+            else if (worst && r.total === worst.total && best.total !== worst.total) cls = 'worst';
+            const orderStr = (r.order && r.order.length) ? r.order.join(' → ') : '—';
+            let deviation = '';
+            if (best && r.total !== best.total && r.valid) {
+                const dev = ((r.total - best.total) / best.total * 100);
+                deviation = `+${dev.toFixed(1)}%`;
+            } else if (best && r.total === best.total) {
+                deviation = '0% ✓';
+            }
+            tableHtml += `<tr class="${cls}">
+                <td>${r.name}</td>
+                <td style="font-size:8px;">${r.role}</td>
+                <td class="order-col">${orderStr}</td>
+                <td>${round1(r.walk)}</td>
+                <td>${round1(r.queue)}</td>
+                <td>${round1(r.play)}</td>
+                <td><strong>${round1(r.total)}</strong> ${deviation}</td>
+                <td>${Math.round(r.ms)}</td>
+            </tr>`;
+        }
+    });
+    tableHtml += '</tbody></table>';
+    compareContainer.innerHTML = tableHtml;
+}
+
+function openMap(result) {
+    if (!result || result.error || result.steps.length === 0) return;
+    const lastStep = result.steps[result.steps.length - 1];
+    const lastShort = lastStep.short;
+    const proj = projects.find(p => p.short === lastShort);
+    if (!proj) return;
+    const endLon = proj.inLon, endLat = proj.inLat;
+    const gateLon = APP.gateCoord.lon, gateLat = APP.gateCoord.lat;
+    const url = `https://uri.amap.com/navigation?from=${gateLon},${gateLat}&to=${endLon},${endLat}&type=2&mode=0&coordinate=gaode`;
+    window.open(url, '_blank');
+}
+
+btnSimulate.addEventListener('click', function() {
+    btnSimulate.disabled = true;
+    btnSimulate.textContent = '⏳ 计算中...';
+    setTimeout(() => {
+        const startTime = startTimeInput.value || '09:00';
+        const startPos = startLocationSelect.value;
+        const selected = Array.from(selectedSet);
+        if (selected.length === 0) { alert('请至少勾选一个项目'); btnSimulate.disabled = false; btnSimulate.textContent = '▶ 开始仿真'; return; }
+
+        const popSize = parseInt(popSizeInput.value) || 50;
+        const genCount = parseInt(genCountInput.value) || 30;
+        const crossRate = parseFloat(crossRateInput.value) || 0.8;
+        const mutRate = parseFloat(mutRateInput.value) || 0.1;
+
+        const resultOpt = globalOptimalWrapper(selected, startTime, startPos);
+        const resultM = mixedRolling(selected, startTime, startPos, popSize, genCount, crossRate, mutRate);
+        const resultE = exhaustiveRolling(selected, startTime, startPos);
+        const resultG = geneticRolling(selected, startTime, startPos, popSize, genCount, crossRate, mutRate);
+        // 传入 selectedSet 用于过滤小红书路线
+        const resultRA = staticSimulate(routeA_full, startTime, startPos, selectedSet);
+        const resultRB = staticSimulate(routeB_full, startTime, startPos, selectedSet);
+        const resultT = greedyRolling(selected, startTime, startPos);
+
+        displayResults(resultOpt, resultM, resultE, resultG, resultRA, resultRB, resultT, startTime, startPos);
+        btnSimulate.disabled = false;
+        btnSimulate.textContent = '▶ 开始仿真';
+    }, 100);
+});
+
+btnClear.addEventListener('click', function() { clearResults(); });
+
+// ================================================================
+//  初始化 - 默认不选中任何项目
+// ================================================================
+function init() {
+    // 清空 selectedSet，默认不选中任何项目
+    selectedSet.clear();
+    renderProjects();
+    initStartLocation();
+    clearResults();
+    document.getElementById('loadingOverlay').classList.remove('active');
+    console.log('✅ 七方法对比已初始化，默认不选中任何项目，支持出发地点选择');
+}
+init();
+</script>
+</body>
+</html>

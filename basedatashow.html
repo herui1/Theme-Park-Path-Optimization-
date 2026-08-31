@@ -1,0 +1,727 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>环球影城 · 信息看板</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei",sans-serif; }
+        body { display:flex; height:100vh; overflow:hidden; }
+        .sidebar { width:360px; background:#fff; border-right:1px solid #ddd; display:flex; flex-direction:column; z-index:10; }
+        .head { padding:16px; background:#1677ff; color:#fff; font-size:17px; font-weight:bold; }
+        .tabs { display:flex; border-bottom:1px solid #ddd; }
+        .tab { flex:1; text-align:center; padding:10px 0; font-size:14px; cursor:pointer; }
+        .tab.active { color:#1677ff; border-bottom:2px solid #1677ff; }
+        .list-box { flex:1; overflow-y:auto; padding:10px; }
+        .item { padding:9px 8px; margin-bottom:6px; border-radius:4px; font-size:13px; cursor:pointer; }
+        .item-blue { background:#e6f0ff; border:1px solid #91caff; }
+        .item-red { background:#ffe8e8; border:1px solid #ffaaaa; }
+        .item:hover { opacity:0.8; }
+        .operate { padding:12px; border-top:1px solid #ddd; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+        .btn { padding:8px; border:none; border-radius:4px; color:#fff; font-size:12px; font-weight:bold; cursor:pointer; transition:0.2s; }
+        .btn:hover { opacity:0.85; transform:translateY(-1px); }
+        .btn-orange { background:#e67e22; }
+        .btn-purple { background:#8e44ad; }
+        .btn-blue { background:#1677ff; }
+        .btn-green { background:#27ae60; }
+        .btn-teal { background:#1abc9c; }
+        .btn-pink { background:#e84393; }
+        .btn-full { grid-column:1 / -1; }
+        .tip { grid-column:1 / -1; font-size:12px; color:#666; line-height:1.6; margin-top:4px; padding:6px 0; border-top:1px solid #eee; }
+        #container { flex:1; height:100%; }
+        .info-win { min-width:240px; padding:8px; font-size:13px; line-height:1.7; }
+        .info-win h4 { margin-bottom:6px; color:#222; }
+        .row { margin:4px 0; }
+        .label { display:inline-block; width:90px; color:#666; }
+
+        .modal-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; display:flex; justify-content:center; align-items:center; visibility:hidden; opacity:0; transition:visibility 0.2s, opacity 0.2s; }
+        .modal-overlay.active { visibility:visible; opacity:1; }
+        .modal-box { background:#fff; border-radius:12px; max-width:95vw; max-height:90vh; width:1200px; padding:20px; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,0.3); position:relative; }
+        .modal-box h2 { margin-bottom:12px; color:#222; display:flex; justify-content:space-between; align-items:center; }
+        .modal-box h2 small { font-size:14px; font-weight:normal; color:#888; }
+        .modal-box .close-btn { background:#e74c3c; color:#fff; border:none; padding:6px 16px; border-radius:20px; cursor:pointer; font-size:14px; }
+        .modal-box .close-btn:hover { background:#c0392b; }
+        .matrix-table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+        .matrix-table th, .matrix-table td { border:1px solid #ddd; padding:4px 6px; text-align:center; white-space:nowrap; }
+        .matrix-table th { background:#f0f5ff; color:#333; position:sticky; top:0; z-index:10; }
+        .matrix-table .diagonal { background:#f8f8f8; color:#aaa; }
+        .progress-bar { width:100%; height:8px; background:#eee; border-radius:4px; margin:10px 0; overflow:hidden; }
+        .progress-bar .fill { height:100%; background:#1677ff; width:0%; transition:width 0.2s; }
+        .status-text { font-size:14px; color:#555; margin:6px 0; }
+        .copy-btn { background:#2ecc71; border:none; color:#fff; padding:6px 18px; border-radius:20px; cursor:pointer; font-size:13px; margin-top:10px; }
+        .copy-btn:hover { background:#27ae60; }
+        .result-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:4px 16px; margin:10px 0; max-height:400px; overflow-y:auto; }
+        .result-item { display:flex; justify-content:space-between; padding:2px 4px; border-bottom:1px dashed #eee; font-size:13px; }
+        .result-item .proj { font-weight:bold; color:#333; }
+        .result-item .time { color:#1677ff; }
+        .result-item .time.fail { color:#e74c3c; }
+
+        .card-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:12px; margin-top:10px; }
+        .card-item { background:#fafbfc; border:1px solid #e8ecf1; border-radius:8px; padding:12px 14px; }
+        .card-item .c-header { display:flex; justify-content:space-between; font-weight:bold; margin-bottom:6px; }
+        .card-item .c-header .short { color:#1677ff; background:#eef4ff; padding:0 10px; border-radius:12px; font-size:12px; }
+        .card-item .c-body { font-size:13px; color:#333; }
+        .card-item .c-body .tag { display:inline-block; background:#f0f2f5; padding:2px 10px; border-radius:12px; margin:2px 4px 2px 0; font-size:12px; }
+        .card-item .c-body .queue-num { font-size:22px; font-weight:700; color:#1677ff; }
+        .card-item .c-body .queue-unit { font-size:14px; color:#888; margin-left:4px; }
+
+        .queue-scroll { max-height:65vh; overflow:auto; margin-top:10px; }
+        .queue-scroll table { border-collapse:collapse; font-size:12px; width:100%; }
+        .queue-scroll th, .queue-scroll td { border:1px solid #ddd; padding:3px 5px; text-align:center; white-space:nowrap; }
+        .queue-scroll th { background:#f0f5ff; position:sticky; top:0; z-index:2; }
+        .queue-scroll .col-short { font-weight:bold; }
+        .queue-scroll .row-time { font-weight:bold; background:#fafbfc; position:sticky; left:0; z-index:1; }
+        .queue-scroll .val-0 { color:#999; }
+        .queue-scroll .val-high { color:#e74c3c; font-weight:bold; }
+        .queue-scroll .val-mid { color:#e67e22; }
+        .queue-scroll .val-low { color:#27ae60; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="head">环球影城 · 信息看板</div>
+        <div class="tabs">
+            <div class="tab active" data-type="all">全部项目</div>
+            <div class="tab" data-type="ride">游乐设备</div>
+            <div class="tab" data-type="show">演出项目</div>
+        </div>
+        <div class="list-box" id="listBox"></div>
+        <div class="operate">
+            <button class="btn btn-orange" id="gateBtn">🚪 大门步行(实时)</button>
+            <button class="btn btn-purple" id="matrixBtn">📊 步行矩阵(实时)</button>
+            <button class="btn btn-teal" id="preGateBtn">📋 大门步行（缓存）</button>
+            <button class="btn btn-pink" id="preMatrixBtn">📋 步行矩阵（缓存）</button>
+            <button class="btn btn-blue" id="showBtn">🎭 演出场次</button>
+            <button class="btn btn-green" id="queueBtn">⏳ 排队详情(7/17)</button>
+            <div class="tip">⚡ 数据来源：<b>data.js</b> · 地图标记可拖动（坐标实时更新）</div>
+        </div>
+    </div>
+    <div id="container"></div>
+
+    <!-- 模态框：大门步行(实时) -->
+    <div class="modal-overlay" id="gateModal">
+        <div class="modal-box" style="max-width:700px;">
+            <h2>🚪 景区大门 → 各项目入口 步行时间 (实时) <small>单位：分钟</small>
+                <button class="close-btn" id="closeGateBtn">关闭</button>
+            </h2>
+            <div id="gateProgress">
+                <div class="status-text" id="gateStatus">准备计算...</div>
+                <div class="progress-bar"><div class="fill" id="gateProgressFill"></div></div>
+            </div>
+            <div id="gateResult" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:14px; color:#555;">基于当前出入口坐标实时计算</span>
+                    <button class="copy-btn" id="copyGateBtn">📋 复制CSV</button>
+                </div>
+                <div class="result-grid" id="gateResultList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：步行矩阵(实时) -->
+    <div class="modal-overlay" id="matrixModal">
+        <div class="modal-box">
+            <h2>📊 穿梭矩阵 T (实时) <small>项目出口→入口</small>
+                <button class="close-btn" id="closeMatrixBtn">关闭</button>
+            </h2>
+            <div id="matrixProgress">
+                <div class="status-text" id="matrixStatus">准备计算...</div>
+                <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+            </div>
+            <div id="matrixResult" style="display:none;">
+                <button class="copy-btn" id="copyMatrixBtn">📋 复制CSV</button>
+                <div style="max-height:60vh; overflow:auto; margin-top:8px;">
+                    <table class="matrix-table" id="matrixTable"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：预置大门步行 -->
+    <div class="modal-overlay" id="preGateModal">
+        <div class="modal-box" style="max-width:700px;">
+            <h2>📋 基于高德API获取的景区大门到各项目入口的步行时间 <small></small>
+                <button class="close-btn" id="closePreGateBtn">关闭</button>
+            </h2>
+            <div id="preGateContent" style="margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- 模态框：预置步行矩阵 -->
+    <div class="modal-overlay" id="preMatrixModal">
+        <div class="modal-box">
+            <h2>📋 基于高德API获取的各项目间的步行时间 <small></small>
+                <button class="close-btn" id="closePreMatrixBtn">关闭</button>
+            </h2>
+            <div id="preMatrixContent" style="margin-top:10px; max-height:70vh; overflow:auto;"></div>
+        </div>
+    </div>
+
+    <!-- 模态框：演出场次 -->
+    <div class="modal-overlay" id="showModal">
+        <div class="modal-box" style="max-width:800px;">
+            <h2>🎭 演出项目场次详情 <small>今日排期</small>
+                <button class="close-btn" id="closeShowBtn">关闭</button>
+            </h2>
+            <div id="showContent" style="margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- 模态框：排队详情(7/17) -->
+    <div class="modal-overlay" id="queueModal">
+        <div class="modal-box" style="max-width:95vw;">
+            <h2>⏳ 排队详情 (2026-07-17) <small>分钟级数据</small>
+                <button class="close-btn" id="closeQueueBtn">关闭</button>
+            </h2>
+            <div id="queueContent" style="margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- 高德地图 JS API -->
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=7ce5f62d4f94e876324e80d42169d3e1">
+    </script>
+
+    <!-- 外部数据文件 -->
+    <script src="data.js"></script>
+
+    <script>
+        // ---------- 数据提取 ----------
+        const projectData = APP_DATA.projects;
+        const GATE_COORD = [APP_DATA.gateCoord.lon, APP_DATA.gateCoord.lat];
+        const showTimes = APP_DATA.showTimes || {};
+        const gateTimes = APP_DATA.gateTimes || {};
+        const matrixData = APP_DATA.matrix || { labels: [], data: [] };
+        const queueData = QUEUE_DATA;
+
+        // ---------- 配置 ----------
+        const API_KEY = '7ce5f62d4f94e876324e80d42169d3e1';
+        const CONCURRENCY = 1;
+        const TIMEOUT = 180000;
+
+        // ---------- 地图变量 ----------
+        let allMarkers = [];
+        let projectMarkerMap = {};
+        let gateMarker = null;
+        const iconIn = "https://a.amap.com/jsapi_demos/static/demo-center/icons/poi-marker-default.png";
+        const iconOut = "https://a.amap.com/jsapi_demos/static/demo-center/icons/poi-marker-red.png";
+
+        // ---------- 地图初始化 ----------
+        const map = new AMap.Map("container", {
+            zoom: 18,
+            center: [116.6822, 39.8562],
+            resizeEnable: true
+        });
+
+        // ---------- 渲染标记 ----------
+        function renderMarkers(list) {
+            allMarkers.forEach(m => m.remove());
+            allMarkers = [];
+            Object.values(projectMarkerMap).forEach(obj => { if (obj.line) obj.line.remove(); });
+            projectMarkerMap = {};
+
+            if (gateMarker) gateMarker.remove();
+            gateMarker = new AMap.Marker({
+                position: GATE_COORD,
+                icon: new AMap.Icon({ size: new AMap.Size(36,48), image: "https://webapi.amap.com/theme/v1.3/markers/n/mark_bs.png", imageSize: new AMap.Size(36,48) }),
+                title: "景区大门",
+                draggable: true,
+                offset: new AMap.Pixel(-18,-48),
+                label: { content: '<div style="background:#e67e22;color:#fff;padding:2px 12px;border-radius:12px;font-size:13px;font-weight:bold;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);">🚪 景区大门</div>', direction: 'top' }
+            });
+            map.add(gateMarker);
+            allMarkers.push(gateMarker);
+
+            gateMarker.on('dragend', function(e) {
+                const pos = e.target.getPosition();
+                GATE_COORD[0] = pos.getLng();
+                GATE_COORD[1] = pos.getLat();
+                const win = gateMarker.getExtData();
+                if (win) {
+                    win.setContent(`<div style="padding:8px;font-size:14px;"><b>🚪 景区大门</b><br>坐标：${GATE_COORD[0].toFixed(6)}, ${GATE_COORD[1].toFixed(6)}</div>`);
+                }
+            });
+
+            const gateWin = new AMap.InfoWindow({
+                content: `<div style="padding:8px;font-size:14px;"><b>🚪 景区大门</b><br>坐标：${GATE_COORD[0].toFixed(6)}, ${GATE_COORD[1].toFixed(6)}</div>`
+            });
+            gateMarker.setExtData(gateWin);
+            gateMarker.on('click', function() { gateWin.open(map, gateMarker.getPosition()); });
+
+            list.forEach(item => {
+                const inPos = [Number(item.inLon), Number(item.inLat)];
+                const outPos = [Number(item.outLon), Number(item.outLat)];
+
+                const markerIn = new AMap.Marker({
+                    position: inPos,
+                    icon: iconIn,
+                    title: `${item.short} 入口`,
+                    draggable: true,
+                    offset: new AMap.Pixel(0,-10)
+                });
+                const winIn = new AMap.InfoWindow({
+                    content: `<div class="info-win"><h4>${item.short} ${item.name}</h4>
+                            <div class="row"><span class="label">游玩时长：</span>${item.time}分钟</div>
+                            <div class="row"><span class="label">入口GCJ02：</span>${item.inLon},${item.inLat}</div>
+                            <div class="row"><span class="label">出口GCJ02：</span>${item.outLon},${item.outLat}</div></div>`
+                });
+                markerIn.on("click", () => winIn.open(map, markerIn.getPosition()));
+                map.add(markerIn);
+                allMarkers.push(markerIn);
+
+                const markerOut = new AMap.Marker({
+                    position: outPos,
+                    icon: iconOut,
+                    title: `${item.short} 出口`,
+                    draggable: true,
+                    offset: new AMap.Pixel(0,-10)
+                });
+                const winOut = new AMap.InfoWindow({
+                    content: `<div class="info-win"><h4>${item.short} ${item.name}</h4>
+                            <div class="row"><span class="label">游玩时长：</span>${item.time}分钟</div>
+                            <div class="row"><span class="label">入口GCJ02：</span>${item.inLon},${item.inLat}</div>
+                            <div class="row"><span class="label">出口GCJ02：</span>${item.outLon},${item.outLat}</div></div>`
+                });
+                markerOut.on("click", () => winOut.open(map, markerOut.getPosition()));
+                map.add(markerOut);
+                allMarkers.push(markerOut);
+
+                const line = new AMap.Polyline({
+                    path: [inPos, outPos],
+                    strokeColor: "#FF6600",
+                    strokeWeight: 2,
+                    strokeStyle: "dashed",
+                    lineJoin: "round"
+                });
+                map.add(line);
+
+                projectMarkerMap[item.short] = { inMarker: markerIn, outMarker: markerOut, line: line };
+
+                const updateLine = () => {
+                    const inPosNow = projectMarkerMap[item.short].inMarker.getPosition();
+                    const outPosNow = projectMarkerMap[item.short].outMarker.getPosition();
+                    projectMarkerMap[item.short].line.setPath([inPosNow, outPosNow]);
+                    const target = projectData.find(p => p.short === item.short);
+                    if (target) {
+                        target.inLon = inPosNow.getLng().toFixed(6);
+                        target.inLat = inPosNow.getLat().toFixed(6);
+                        target.outLon = outPosNow.getLng().toFixed(6);
+                        target.outLat = outPosNow.getLat().toFixed(6);
+                    }
+                };
+                markerIn.on("dragend", updateLine);
+                markerOut.on("dragend", updateLine);
+            });
+        }
+
+        // ---------- 列表渲染 ----------
+        function renderList(filterType = "all") {
+            const box = document.getElementById("listBox");
+            box.innerHTML = "";
+            let filterList = projectData;
+            if (filterType === "ride") filterList = projectData.filter(i => i.type === "ride");
+            if (filterType === "show") filterList = projectData.filter(i => i.type === "show");
+            const gateDiv = document.createElement("div");
+            gateDiv.className = "item";
+            gateDiv.style.background = "#fff8e1";
+            gateDiv.style.border = "2px solid #e67e22";
+            gateDiv.innerText = "🚪 景区大门 (入口起点)";
+            gateDiv.onclick = () => { map.setCenter(GATE_COORD); map.setZoom(18); };
+            box.appendChild(gateDiv);
+
+            filterList.forEach(item => {
+                const div = document.createElement("div");
+                div.className = item.type === "ride" ? "item-blue item" : "item-red item";
+                div.innerText = `${item.short} | ${item.name} (${item.time}分钟)`;
+                div.onclick = () => { map.setCenter([Number(item.inLon), Number(item.inLat)]); map.setZoom(18); };
+                box.appendChild(div);
+            });
+        }
+
+        document.querySelectorAll(".tab").forEach(tab => {
+            tab.onclick = () => {
+                document.querySelectorAll(".tab").forEach(i => i.classList.remove("active"));
+                tab.classList.add("active");
+                renderList(tab.dataset.type);
+            };
+        });
+
+        // ---------- JSONP 请求 ----------
+        function jsonpRequest(url, timeout = TIMEOUT) {
+            return new Promise((resolve, reject) => {
+                const callbackName = 'jsonp_callback_' + Date.now() + '_' + Math.random().toString(36).substr(2,6);
+                const script = document.createElement('script');
+                let timer = setTimeout(() => { cleanup(); reject(new Error('请求超时')); }, timeout);
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[callbackName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+                window[callbackName] = function(data) {
+                    cleanup();
+                    if (data.status === '1' && data.infocode === '10000' && data.route && data.route.paths && data.route.paths.length > 0) {
+                        resolve(data.route.paths[0].cost.duration / 60);
+                    } else {
+                        reject(new Error(data.info || '步行规划失败'));
+                    }
+                };
+                script.src = url + '&callback=' + callbackName;
+                script.onerror = function() { cleanup(); reject(new Error('网络请求失败')); };
+                document.head.appendChild(script);
+            });
+        }
+
+        async function runTasksWithLimit(tasks, concurrency) {
+            const results = new Array(tasks.length);
+            let index = 0;
+            const promises = [];
+            const next = async () => {
+                const i = index++;
+                if (i >= tasks.length) return;
+                try { results[i] = await tasks[i](); } catch (e) { results[i] = e; }
+                await next();
+            };
+            for (let i = 0; i < Math.min(concurrency, tasks.length); i++) {
+                promises.push(next());
+            }
+            await Promise.all(promises);
+            return results;
+        }
+
+        // ================================================================
+        //  功能1：大门步行(实时)
+        // ================================================================
+        document.getElementById("gateBtn").onclick = async function() {
+            const modal = document.getElementById("gateModal");
+            const status = document.getElementById("gateStatus");
+            const progressFill = document.getElementById("gateProgressFill");
+            const resultDiv = document.getElementById("gateResult");
+            const resultList = document.getElementById("gateResultList");
+            const progressDiv = document.getElementById("gateProgress");
+
+            modal.classList.add("active");
+            resultDiv.style.display = "none";
+            progressDiv.style.display = "block";
+            status.innerText = "⏳ 准备请求...";
+            progressFill.style.width = "0%";
+
+            try {
+                const n = projectData.length;
+                const results = [];
+                let completed = 0, failCount = 0;
+                const tasks = [];
+                for (let i = 0; i < n; i++) {
+                    const fromLon = GATE_COORD[0], fromLat = GATE_COORD[1];
+                    const toLon = Number(projectData[i].inLon), toLat = Number(projectData[i].inLat);
+                    const url = `https://restapi.amap.com/v5/direction/walking?isindoor=0&origin=${fromLon},${fromLat}&destination=${toLon},${toLat}&key=${API_KEY}`;
+                    tasks.push({ i, url, label: projectData[i].short });
+                }
+                status.innerText = `⏳ 计算中 (0/${tasks.length})`;
+                const taskFns = tasks.map(t => () => jsonpRequest(t.url));
+                const rawResults = await runTasksWithLimit(taskFns, 3);
+                for (let idx = 0; idx < tasks.length; idx++) {
+                    const { i, label } = tasks[idx];
+                    const result = rawResults[idx];
+                    let timeVal = null;
+                    if (result instanceof Error) { failCount++; } else { timeVal = Math.round(result * 10) / 10; }
+                    results.push({ label, time: timeVal, name: projectData[i].name });
+                    completed++;
+                    const pct = Math.min(100, Math.round((completed / tasks.length) * 100));
+                    progressFill.style.width = pct + '%';
+                    status.innerText = `⏳ 计算中 (${completed}/${tasks.length}) ${pct}%  失败: ${failCount}`;
+                    if (completed % 3 === 0) await new Promise(r => setTimeout(r, 0));
+                }
+                status.innerText = `✅ 完成！成功 ${tasks.length - failCount} 个，失败 ${failCount} 个`;
+                progressFill.style.width = "100%";
+                progressDiv.style.display = "none";
+                resultDiv.style.display = "block";
+
+                const sorted = [...results].sort((a,b) => {
+                    if (a.time === null) return 1;
+                    if (b.time === null) return -1;
+                    return a.time - b.time;
+                });
+                let html = '';
+                sorted.forEach(item => {
+                    const timeStr = item.time !== null ? item.time.toFixed(1) : '×';
+                    const cls = item.time !== null ? 'time' : 'time fail';
+                    html += `<div class="result-item"><span class="proj">${item.label} ${item.name}</span><span class="${cls}">${timeStr} 分钟</span></div>`;
+                });
+                resultList.innerHTML = html;
+                window._gateResults = results;
+            } catch (err) {
+                status.innerText = '❌ 出错：' + err.message;
+                console.error(err);
+            }
+        };
+
+        document.getElementById("closeGateBtn").onclick = () => document.getElementById("gateModal").classList.remove("active");
+        document.getElementById("gateModal").addEventListener('click', function(e) { if (e.target === this) this.classList.remove("active"); });
+
+        document.getElementById("copyGateBtn").onclick = function() {
+            if (!window._gateResults) { alert('请先生成数据'); return; }
+            let csv = '项目简称,项目名称,大门→入口(分钟)\n';
+            window._gateResults.forEach(item => {
+                csv += `${item.label},${item.name},${item.time !== null ? item.time.toFixed(1) : '×'}\n`;
+            });
+            navigator.clipboard.writeText(csv).then(() => alert('✅ 已复制')).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = csv;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                alert('✅ 已复制');
+            });
+        };
+
+        // ================================================================
+        //  功能2：步行矩阵(实时)
+        // ================================================================
+        document.getElementById("matrixBtn").onclick = async function() {
+            const modal = document.getElementById("matrixModal");
+            const status = document.getElementById("matrixStatus");
+            const progressFill = document.getElementById("progressFill");
+            const resultDiv = document.getElementById("matrixResult");
+            const table = document.getElementById("matrixTable");
+            const progressDiv = document.getElementById("matrixProgress");
+
+            modal.classList.add("active");
+            resultDiv.style.display = "none";
+            progressDiv.style.display = "block";
+            status.innerText = "⏳ 准备请求...";
+            progressFill.style.width = "0%";
+
+            try {
+                const n = projectData.length;
+                const matrix = Array.from({ length: n }, () => Array(n).fill(0));
+                let completed = 0, failCount = 0;
+                const tasks = [];
+                for (let i = 0; i < n; i++) {
+                    for (let j = 0; j < n; j++) {
+                        if (i === j) continue;
+                        const fromLon = Number(projectData[i].outLon), fromLat = Number(projectData[i].outLat);
+                        const toLon = Number(projectData[j].inLon), toLat = Number(projectData[j].inLat);
+                        const url = `https://restapi.amap.com/v5/direction/walking?isindoor=0&origin=${fromLon},${fromLat}&destination=${toLon},${toLat}&key=${API_KEY}`;
+                        tasks.push({ i, j, url, label: `${projectData[i].short}→${projectData[j].short}` });
+                    }
+                }
+                status.innerText = `⏳ 开始计算 (共 ${tasks.length} 个路径)`;
+                const taskFns = tasks.map(t => () => jsonpRequest(t.url));
+                const rawResults = await runTasksWithLimit(taskFns, CONCURRENCY);
+                for (let idx = 0; idx < tasks.length; idx++) {
+                    const { i, j } = tasks[idx];
+                    const result = rawResults[idx];
+                    if (result instanceof Error) { matrix[i][j] = -1; failCount++; }
+                    else { matrix[i][j] = Math.round(result * 10) / 10; }
+                    completed++;
+                    const pct = Math.min(100, Math.round((completed / tasks.length) * 100));
+                    progressFill.style.width = pct + '%';
+                    status.innerText = `⏳ 计算中 (${completed}/${tasks.length}) ${pct}%  失败: ${failCount}`;
+                    if (completed % 5 === 0) await new Promise(r => setTimeout(r, 0));
+                }
+                status.innerText = `✅ 完成！成功 ${tasks.length - failCount} 个，失败 ${failCount} 个`;
+                progressFill.style.width = "100%";
+                progressDiv.style.display = "none";
+                resultDiv.style.display = "block";
+
+                let html = '<thead><tr><th>从\\到</th>';
+                projectData.forEach(p => { html += `<th>${p.short}</th>`; });
+                html += '</tr></thead><tbody>';
+                for (let i = 0; i < n; i++) {
+                    html += `<tr><td><b>${projectData[i].short}</b></td>`;
+                    for (let j = 0; j < n; j++) {
+                        const val = matrix[i][j];
+                        let cls = '', display = '';
+                        if (i === j) { cls = 'diagonal'; display = '-'; }
+                        else if (val < 0) { display = '×'; }
+                        else { display = val.toFixed(1); }
+                        html += `<td class="${cls}">${display}</td>`;
+                    }
+                    html += '</tr>';
+                }
+                html += '</tbody>';
+                table.innerHTML = html;
+                window._matrixData = matrix;
+                window._matrixLabels = projectData.map(p => p.short);
+            } catch (err) {
+                status.innerText = '❌ 出错：' + err.message;
+                console.error(err);
+            }
+        };
+
+        document.getElementById("closeMatrixBtn").onclick = () => document.getElementById("matrixModal").classList.remove("active");
+        document.getElementById("matrixModal").addEventListener('click', function(e) { if (e.target === this) this.classList.remove("active"); });
+
+        document.getElementById("copyMatrixBtn").onclick = function() {
+            if (!window._matrixData) { alert('请先生成矩阵'); return; }
+            const labels = window._matrixLabels;
+            const matrix = window._matrixData;
+            let csv = '从\\到,' + labels.join(',') + '\n';
+            for (let i = 0; i < matrix.length; i++) {
+                let row = labels[i] + ',';
+                for (let j = 0; j < matrix[i].length; j++) {
+                    let val = matrix[i][j];
+                    if (i === j) val = '-';
+                    else if (val < 0) val = '×';
+                    else val = val.toFixed(1);
+                    row += val + (j < matrix[i].length - 1 ? ',' : '');
+                }
+                csv += row + '\n';
+            }
+            navigator.clipboard.writeText(csv).then(() => alert('✅ 已复制')).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = csv;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                alert('✅ 已复制');
+            });
+        };
+
+        // ================================================================
+        //  功能3：预置大门步行
+        // ================================================================
+        document.getElementById("preGateBtn").onclick = function() {
+            const modal = document.getElementById("preGateModal");
+            const container = document.getElementById("preGateContent");
+            modal.classList.add("active");
+
+            const entries = Object.entries(gateTimes);
+            if (!entries.length) {
+                container.innerHTML = '<div style="color:#888;">无预置数据</div>';
+                return;
+            }
+            entries.sort((a,b) => a[1] - b[1]);
+            let html = '<div class="result-grid">';
+            entries.forEach(([short, time]) => {
+                const name = projectData.find(p => p.short === short)?.name || short;
+                html += `<div class="result-item"><span class="proj">${short} ${name}</span><span class="time">${time.toFixed(1)} 分钟</span></div>`;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        };
+
+        document.getElementById("closePreGateBtn").onclick = () => document.getElementById("preGateModal").classList.remove("active");
+        document.getElementById("preGateModal").addEventListener('click', function(e) { if (e.target === this) this.classList.remove("active"); });
+
+        // ================================================================
+        //  功能4：预置步行矩阵
+        // ================================================================
+        document.getElementById("preMatrixBtn").onclick = function() {
+            const modal = document.getElementById("preMatrixModal");
+            const container = document.getElementById("preMatrixContent");
+            modal.classList.add("active");
+
+            const labels = matrixData.labels || [];
+            const data = matrixData.data || [];
+            if (!labels.length || !data.length) {
+                container.innerHTML = '<div style="color:#888;">无预置矩阵数据</div>';
+                return;
+            }
+            let html = '<table class="matrix-table"><thead><tr><th>从\\到</th>';
+            labels.forEach(l => { html += `<th>${l}</th>`; });
+            html += '</tr></thead><tbody>';
+            for (let i = 0; i < data.length; i++) {
+                html += `<tr><td><b>${labels[i]}</b></td>`;
+                for (let j = 0; j < data[i].length; j++) {
+                    const val = data[i][j];
+                    let cls = '', display = '';
+                    if (i === j) { cls = 'diagonal'; display = '-'; }
+                    else { display = val.toFixed(1); }
+                    html += `<td class="${cls}">${display}</td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        };
+
+        document.getElementById("closePreMatrixBtn").onclick = () => document.getElementById("preMatrixModal").classList.remove("active");
+        document.getElementById("preMatrixModal").addEventListener('click', function(e) { if (e.target === this) this.classList.remove("active"); });
+
+        // ================================================================
+        //  功能5：演出场次
+        // ================================================================
+        document.getElementById("showBtn").onclick = function() {
+            const modal = document.getElementById("showModal");
+            const container = document.getElementById("showContent");
+            modal.classList.add("active");
+
+            const shows = projectData.filter(p => p.type === 'show');
+            let html = '<div class="card-grid">';
+            shows.forEach(p => {
+                const times = showTimes[p.short] || [];
+                const timeStr = times.length ? times.map(t => `<span class="tag">${t}</span>`).join('') : '<span style="color:#bbb;">暂无场次</span>';
+                html += `
+                    <div class="card-item">
+                        <div class="c-header"><span>${p.name}</span><span class="short">${p.short}</span></div>
+                        <div class="c-body">${timeStr}<div style="margin-top:6px;font-size:12px;color:#888;">共 ${times.length} 场</div></div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        };
+
+        document.getElementById("closeShowBtn").onclick = () => document.getElementById("showModal").classList.remove("active");
+        document.getElementById("showModal").addEventListener('click', function(e) { if (e.target === this) this.classList.remove("active"); });
+
+        // ================================================================
+        //  功能6：排队详情(7/17) - 修正索引：直接按 projects 顺序取列
+        // ================================================================
+        document.getElementById("queueBtn").onclick = function() {
+            const modal = document.getElementById("queueModal");
+            const container = document.getElementById("queueContent");
+            modal.classList.add("active");
+
+            const projects = queueData.projects || [];
+            const timePoints = queueData.timePoints || [];
+            const values = queueData.values || [];
+
+            if (!projects.length || !values.length) {
+                container.innerHTML = '<div style="color:#888;">无排队数据</div>';
+                return;
+            }
+
+            const colCount = projects.length; // 每行数据的列数
+
+            let html = '<div class="queue-scroll"><table><thead><tr><th>时间</th>';
+            projects.forEach(p => {
+                const name = projectData.find(d => d.short === p.short)?.name || p.short;
+                html += `<th>${p.short}<br><span style="font-weight:normal;font-size:10px;">${name}</span></th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            for (let t = 0; t < timePoints.length; t++) {
+                const row = values[t];
+                if (!row) continue;
+                html += `<tr><td class="row-time">${timePoints[t]}</td>`;
+                for (let i = 0; i < colCount; i++) {
+                    const val = (i < row.length) ? row[i] : undefined;
+                    let display = '—';
+                    let cls = 'val-0';
+                    if (val !== undefined && val !== null && val >= 0) {
+                        display = val;
+                        if (val > 45) cls = 'val-high';
+                        else if (val > 25) cls = 'val-mid';
+                        else if (val > 0) cls = 'val-low';
+                        else cls = 'val-0';
+                    }
+                    html += `<td class="${cls}">${display}</td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        };
+
+        document.getElementById("closeQueueBtn").onclick = () => document.getElementById("queueModal").classList.remove("active");
+        document.getElementById("queueModal").addEventListener('click', function(e) { if (e.target === this) this.classList.remove("active"); });
+
+        // ---------- 初始化 ----------
+        renderList("all");
+        renderMarkers(projectData);
+    </script>
+</body>
+</html>
